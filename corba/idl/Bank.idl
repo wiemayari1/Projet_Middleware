@@ -1,0 +1,6 @@
+module Banque {
+ exception BanqueErreur { string message; };
+ interface Compte { readonly attribute string id; readonly attribute string titulaire; double consulterSolde() raises (BanqueErreur); void deposer(in double montant) raises (BanqueErreur); void retirer(in double montant) raises (BanqueErreur); };
+ typedef sequence<Compte> ListeComptes;
+ interface BankService { Compte creerCompte(in string id, in string titulaire, in double soldeInitial) raises (BanqueErreur); Compte rechercherCompte(in string id) raises (BanqueErreur); ListeComptes listerComptes(); double consulterSolde(in string id) raises (BanqueErreur); void deposer(in string id, in double montant) raises (BanqueErreur); void retirer(in string id, in double montant) raises (BanqueErreur); void virer(in string source, in string destination, in double montant) raises (BanqueErreur); };
+};

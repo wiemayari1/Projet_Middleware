@@ -1,0 +1,39 @@
+@startuml
+skinparam classAttributeIconSize 0
+package "Banque (généré par idlj)" {
+  interface BankService <<IDL>> {
+    +creerCompte(id, titulaire, soldeInitial): Compte
+    +rechercherCompte(id): Compte
+    +listerComptes(): Compte[]
+    +consulterSolde(id): double
+    +deposer(id, montant): void
+    +retirer(id, montant): void
+    +virer(source, destination, montant): void
+  }
+  class BankServicePOA <<squelette>>
+  class _BankServiceStub <<stub>>
+  class Compte <<struct>> {
+    +id: String
+    +titulaire: String
+    +solde: double
+  }
+  class BanqueErreur <<exception>> {
+    +message: String
+  }
+}
+package "tn.isi.banque.corba.server" {
+  class BankServiceImpl <<servant>>
+  class BankServer
+}
+package "tn.isi.banque.corba.client" {
+  class BankClient
+}
+class "ORB + Naming Service (orbd)" as ORB <<middleware>>
+BankServicePOA <|-- BankServiceImpl
+BankService <|.. _BankServiceStub
+BankServiceImpl "1" o-- "*" Compte
+BankServer ..> BankServiceImpl : crée et active
+BankServer ..> ORB : rebind("BankService")
+BankClient ..> ORB : resolve_str("BankService")
+BankClient ..> _BankServiceStub : appels distants (IIOP)
+@enduml

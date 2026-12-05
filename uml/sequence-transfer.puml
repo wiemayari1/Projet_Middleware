@@ -1,0 +1,22 @@
+@startuml
+actor Utilisateur
+participant Client
+participant "Registre RMI" as Registry
+participant "BankServiceImpl" as Serveur
+participant "Compte source" as Source
+participant "Compte destinataire" as Destination
+Utilisateur -> Client : saisir source, destination, montant
+Client -> Registry : lookup("BankService")
+Registry --> Client : référence distante
+Client -> Serveur : transfer(source, destination, montant)
+activate Serveur
+Serveur -> Serveur : vérifier montant > 0
+Serveur -> Source : rechercher compte
+Serveur -> Destination : rechercher compte
+Serveur -> Source : vérifier solde disponible
+Serveur -> Source : debit(montant)
+Serveur -> Destination : credit(montant)
+Serveur --> Client : confirmation
+deactivate Serveur
+Client --> Utilisateur : afficher résultat
+@enduml
